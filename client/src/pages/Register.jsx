@@ -152,7 +152,10 @@ function Register() {
         </button>
       </form>
 
-      <p className="text-center text-secondary small mt-4 mb-0">
+      <p className="text-center text-secondary small mt-4 mb-1">
+        Already have an account? <Link to="/login">Login</Link>
+      </p>
+      <p className="text-center text-secondary small mb-0">
         Forgot your password? <Link to="/forgot-password">Reset it here</Link>
       </p>
     </AuthCard>

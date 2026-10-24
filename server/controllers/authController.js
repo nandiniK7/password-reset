@@ -72,6 +72,46 @@ const registerUser = async (req, res) => {
   }
 };
 
+const loginUser = async (req, res) => {
+  try {
+    const { email: rawEmail, password } = req.body ?? {};
+
+    if (!isString(rawEmail) || !rawEmail.trim() || !isString(password) || !password) {
+      return res.status(400).json({
+        message: "Email and password are required.",
+      });
+    }
+
+    const email = rawEmail.trim().toLowerCase();
+    const user = await User.findOne({ email });
+
+    // Same generic message for "no such user" and "wrong password" so the
+    // response never reveals whether an email is registered.
+    if (!user) {
+      return res.status(401).json({
+        message: "Invalid email or password.",
+      });
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.password);
+
+    if (!passwordMatches) {
+      return res.status(401).json({
+        message: "Invalid email or password.",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Login successful.",
+    });
+  } catch (error) {
+    console.error("Login error:", error);
+    return res.status(500).json({
+      message: "Unable to log in.",
+    });
+  }
+};
+
 const forgotPassword = async (req, res) => {
   try {
     const { email: rawEmail } = req.body ?? {};
@@ -235,6 +275,7 @@ function escapeHtml(value) {
 
 module.exports = {
   registerUser,
+  loginUser,
   forgotPassword,
   verifyResetToken,
   resetPassword,
