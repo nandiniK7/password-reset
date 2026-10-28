@@ -113,6 +113,13 @@ function ResetPassword() {
         </div>
       )}
 
+      {success && (
+        <Link to="/" state={{ passwordReset: true }} className="btn btn-primary w-100 mt-3">
+          <i className="bi bi-box-arrow-in-right me-2" aria-hidden="true" />
+          Go to Login
+        </Link>
+      )}
+
       {!checkingToken && tokenValid && !success && (
         <form onSubmit={handleSubmit}>
           <div className="mb-3">

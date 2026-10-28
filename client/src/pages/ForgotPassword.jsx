@@ -38,13 +38,6 @@ function ForgotPassword() {
       title="Forgot Password"
       subtitle="Enter your registered email and we'll send you a reset link."
     >
-      {location.state?.registered && (
-        <div className="alert alert-success py-2" role="status">
-          <i className="bi bi-check-circle me-2" aria-hidden="true" />
-          Registration successful. Now request a password reset link.
-        </div>
-      )}
-
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
           <label htmlFor="email" className="form-label">Email</label>
@@ -102,7 +95,7 @@ function ForgotPassword() {
       <p className="text-center small mt-4 mb-0">
         <Link to="/">
           <i className="bi bi-arrow-left me-1" aria-hidden="true" />
-          Back to Register
+          Back to Login
         </Link>
       </p>
     </AuthCard>

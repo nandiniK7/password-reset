@@ -1,8 +1,6 @@
 # Password Reset App
 
-A MERN application that implements **Register → Forgot Password → Reset Password**.
-
-> **This project intentionally does not implement Login.** There is no login page, login route, login API, JWT, or protected dashboard. Registration goes straight to Forgot Password so the reset flow can be tested.
+A MERN application that implements **Register → Login → Forgot Password → Reset Password → Login with the new password**.
 
 - Frontend (Netlify): https://passwordreset0.netlify.app
 - Backend (Render): https://password-reset-1-qfps.onrender.com
@@ -17,6 +15,7 @@ A MERN application that implements **Register → Forgot Password → Reset Pass
 ## Features
 
 - Registration with bcrypt-hashed passwords and duplicate-email rejection (HTTP 409)
+- Login with email and password, with a **Forgot password?** link on the login page
 - Forgot Password with a cryptographically secure reset token (`crypto.randomBytes`)
 - Only the **SHA-256 hash** of the token is stored in MongoDB; the raw token exists only in the emailed link
 - Reset tokens expire after **1 hour** and are **single-use** (cleared atomically on successful reset)
@@ -32,9 +31,9 @@ password-reset-flow/
 │   ├── public/_redirects       Netlify SPA fallback
 │   └── src/
 │       ├── api.js              single source of truth for API_URL
-│       ├── App.jsx             routes: /, /forgot-password, /reset-password/:token
+│       ├── App.jsx             routes: /, /register, /home, /forgot-password, /reset-password/:token
 │       ├── components/AuthCard.jsx
-│       └── pages/              Register, ForgotPassword, ResetPassword
+│       └── pages/              Login, Register, Home, ForgotPassword, ResetPassword
 └── server/                     Express API
     ├── config/db.js            MongoDB connection
     ├── controllers/authController.js
@@ -51,15 +50,16 @@ password-reset-flow/
 | --- | --- | --- |
 | GET | `/api/health` | Health check, returns `{ "status": "ok" }` |
 | POST | `/api/auth/register` | Create a user (`name`, `email`, `password`) |
+| POST | `/api/auth/login` | Log in (`email`, `password`) |
 | POST | `/api/auth/forgot-password` | Generate a reset token and email the link (`email`) |
 | GET | `/api/auth/verify-reset-token/:token` | Check that a token is valid and unexpired |
 | POST | `/api/auth/reset-password/:token` | Set a new password (`password`) and invalidate the token |
 
-Status codes: `400` invalid input or invalid/expired token, `404` email not registered, `409` email already registered, `500` server error.
+Status codes: `400` invalid input or invalid/expired token, `401` wrong email or password, `404` email not registered, `409` email already registered, `500` server error.
 
 ## Frontend routes
 
-`/` (Register), `/forgot-password`, `/reset-password/:token`. Any other path redirects to `/`.
+`/` (Login), `/register`, `/home` (after login), `/forgot-password`, `/reset-password/:token`. Any other path redirects to `/`.
 
 ## Local setup
 
@@ -162,14 +162,16 @@ The backend allows these origins: `http://localhost:5173`, `http://127.0.0.1:517
 
 ## Testing flow
 
-1. Open the frontend. You should see the **Register** page.
-2. Register with a name, email and password. You are taken directly to **Forgot Password** (there is no login step).
+1. Open the frontend. You should see the **Login** page. Click **Register**.
+2. Register with a name, email and password. You are taken back to **Login** with your email filled in.
 3. Registering the same email again shows "An account with this email already exists."
-4. Click **Send Reset Link**. The link is emailed. With `RETURN_RESET_LINK=true` it is also shown on the page.
-5. Open the link (`/reset-password/<token>`). The token is verified first, then the New Password / Confirm Password form appears.
-6. Submit a new password. You see "Password reset successfully."
-7. Open the same link again: "Invalid or expired reset link." and no form.
-8. A link older than one hour is rejected the same way.
+4. Log in with your password. You see the welcome page. Click **Logout**.
+5. On Login, click **Forgot password?**, then **Send Reset Link**. The link is emailed. With `RETURN_RESET_LINK=true` it is also shown on the page.
+6. Open the link (`/reset-password/<token>`). The token is verified first, then the New Password / Confirm Password form appears.
+7. Submit a new password. You see "Password reset successfully." Click **Go to Login**.
+8. Log in with the **new** password: it works. The old password shows "Invalid email or password."
+9. Open the same reset link again: "Invalid or expired reset link." and no form.
+10. A link older than one hour is rejected the same way.
 
 ## Security notes
 

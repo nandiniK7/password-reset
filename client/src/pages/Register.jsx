@@ -50,8 +50,7 @@ function Register() {
         password: formData.password,
       });
 
-      // Registration goes straight to Forgot Password. There is no login step.
-      navigate("/forgot-password", {
+      navigate("/", {
         state: { email: formData.email.trim(), registered: true },
       });
     } catch (err) {
@@ -66,7 +65,7 @@ function Register() {
     <AuthCard
       icon="bi-person-plus"
       title="Register"
-      subtitle="Create an account to try the password reset flow."
+      subtitle="Create an account to get started."
     >
       <form onSubmit={handleSubmit} noValidate>
         <div className="mb-3">
@@ -153,7 +152,7 @@ function Register() {
       </form>
 
       <p className="text-center text-secondary small mt-4 mb-0">
-        Forgot your password? <Link to="/forgot-password">Reset it here</Link>
+        Already have an account? <Link to="/">Login</Link>
       </p>
     </AuthCard>
   );

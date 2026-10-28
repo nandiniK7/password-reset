@@ -72,6 +72,42 @@ const registerUser = async (req, res) => {
   }
 };
 
+const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body ?? {};
+
+    if (!isString(email) || !isString(password) || !email.trim() || !password) {
+      return res.status(400).json({
+        message: "Email and password are required.",
+      });
+    }
+
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    const passwordMatches = user ? await bcrypt.compare(password, user.password) : false;
+
+    // Same message for unknown email and wrong password.
+    if (!passwordMatches) {
+      return res.status(401).json({
+        message: "Invalid email or password.",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Login successful.",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    console.error("Login error:", error);
+    return res.status(500).json({
+      message: "Unable to log in.",
+    });
+  }
+};
+
 const forgotPassword = async (req, res) => {
   try {
     const { email: rawEmail } = req.body ?? {};
@@ -235,6 +271,7 @@ function escapeHtml(value) {
 
 module.exports = {
   registerUser,
+  loginUser,
   forgotPassword,
   verifyResetToken,
   resetPassword,

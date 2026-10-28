@@ -14,6 +14,10 @@ const createTransporter = ({ user, pass }) =>
   nodemailer.createTransport({
     service: "gmail",
     auth: { user, pass },
+    // Fail fast instead of hanging the request when SMTP is blocked or slow.
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
   });
 
 const sendEmail = async (email, subject, text, html) => {
