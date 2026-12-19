@@ -88,7 +88,7 @@ PORT=5000
 MONGO_URI=<your MongoDB connection string>
 FRONTEND_URL=http://localhost:5173
 NODE_ENV=development
-RETURN_RESET_LINK=true
+RETURN_RESET_LINK=false
 ```
 
 ### Frontend
@@ -111,7 +111,7 @@ On `localhost` / `127.0.0.1` the frontend automatically calls `http://localhost:
 | `MONGO_URI` | MongoDB connection string |
 | `FRONTEND_URL` | Frontend base URL, used in reset links and added to the CORS allow-list. Production: `https://passwordreset0.netlify.app` |
 | `NODE_ENV` | `production` on Render, `development` locally |
-| `RETURN_RESET_LINK` | `true` returns the reset link in the forgot-password response (for testing without email). Any other value never exposes the link |
+| `RETURN_RESET_LINK` | Keep `false` in all deployed environments. Only use `true` for isolated local testing with disposable accounts; it can expose password reset links to the requester. |
 | `EMAIL_USER` | Gmail address that sends the email |
 | `EMAIL_PASS` | Gmail **App Password** (not your normal password) |
 | `EMAIL_FROM` | "From" address, usually the same as `EMAIL_USER` |
@@ -145,7 +145,7 @@ Alternatively, use a local MongoDB: `MONGO_URI=mongodb://127.0.0.1:27017/passwor
 - Root directory: `server`
 - Build command: `npm install`
 - Start command: `npm start`
-- Environment variables: `PORT=5000`, `MONGO_URI`, `FRONTEND_URL=https://passwordreset0.netlify.app`, `NODE_ENV=production`, `RETURN_RESET_LINK=true`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`
+- Environment variables: `PORT=5000`, `MONGO_URI`, `FRONTEND_URL=https://passwordreset0.netlify.app`, `NODE_ENV=production`, `RETURN_RESET_LINK=false`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`
 - Verify: open https://password-reset-1-qfps.onrender.com/api/health, which should return `{"status":"ok"}`. (Render free instances sleep, so the first request can take ~30–60 seconds.)
 
 ### Frontend on Netlify
@@ -166,7 +166,7 @@ The backend allows these origins: `http://localhost:5173`, `http://127.0.0.1:517
 2. Register with a name, email and password. You are taken back to **Login** with your email filled in.
 3. Registering the same email again shows "An account with this email already exists."
 4. Log in with your password. You see the welcome page. Click **Logout**.
-5. On Login, click **Forgot password?**, then **Send Reset Link**. The link is emailed. With `RETURN_RESET_LINK=true` it is also shown on the page.
+5. On Login, click **Forgot password?**, then **Send Reset Link**. The link is emailed when email is configured. Never expose reset links in deployed API responses.
 6. Open the link (`/reset-password/<token>`). The token is verified first, then the New Password / Confirm Password form appears.
 7. Submit a new password. You see "Password reset successfully." Click **Go to Login**.
 8. Log in with the **new** password: it works. The old password shows "Invalid email or password."
