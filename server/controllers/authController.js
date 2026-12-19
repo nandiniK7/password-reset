@@ -7,6 +7,11 @@ const { frontendUrl } = require("../utils/frontendUrl");
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 const MIN_PASSWORD_LENGTH = 6;
 const INVALID_LINK_MESSAGE = "Invalid or expired reset link.";
+const GENERIC_RESET_MESSAGE = "If an account exists for this email, a reset link will be sent.";
+const localResetLinkEnabled = () =>
+  process.env.NODE_ENV === "development" &&
+  process.env.RETURN_RESET_LINK === "true" &&
+  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(frontendUrl());
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
@@ -112,9 +117,9 @@ const forgotPassword = async (req, res) => {
   try {
     const { email: rawEmail } = req.body ?? {};
 
-    if (!isString(rawEmail) || !rawEmail.trim()) {
+    if (!isString(rawEmail) || !EMAIL_PATTERN.test(rawEmail.trim())) {
       return res.status(400).json({
-        message: "Email is required.",
+        message: "Please enter a valid email address.",
       });
     }
 
@@ -122,9 +127,7 @@ const forgotPassword = async (req, res) => {
     const user = await User.findOne({ email });
 
     if (!user) {
-      return res.status(404).json({
-        message: "No account found with this email.",
-      });
+      return res.status(200).json({ message: GENERIC_RESET_MESSAGE });
     }
 
     // The raw token only ever leaves the server in the reset link.
@@ -159,23 +162,18 @@ const forgotPassword = async (req, res) => {
       `
     );
 
-    const returnResetLink = process.env.RETURN_RESET_LINK === "true";
+    // This opt-in is intended for an isolated local development instance only.
+    const returnResetLink = localResetLinkEnabled();
 
     if (!emailSent && !returnResetLink) {
-      user.resetToken = undefined;
-      user.resetTokenExpiry = undefined;
-      await user.save();
-
-      return res.status(503).json({
-        message: "Password reset email could not be sent. Please try again later.",
-      });
+      // Do not clear a newer token issued by a concurrent reset request.
+      await User.updateOne(
+        { _id: user._id, resetToken: hashToken(resetToken) },
+        { $unset: { resetToken: "", resetTokenExpiry: "" } }
+      );
     }
 
-    const response = {
-      message: emailSent
-        ? "Password reset link sent to your email."
-        : "Reset link generated, but the email could not be sent. Use the link below.",
-    };
+    const response = { message: GENERIC_RESET_MESSAGE };
 
     if (returnResetLink) {
       response.resetLink = resetLink;
